@@ -28,8 +28,8 @@
   const rp = (n) => (n < 0 ? '-' : '') + 'Rp ' + Math.abs(Math.round(n || 0)).toLocaleString('id-ID');
   const rpShort = (n) => {
     const a = Math.abs(n || 0), s = n < 0 ? '-' : '';
-    if (a >= 1e9) return s + (a / 1e9).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' M';
-    if (a >= 1e6) return s + (a / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 1 }) + ' jt';
+    if (a >= 1e9) return s + (a / 1e9).toLocaleString('id-ID', { maximumFractionDigits: 2 }) + ' M';
+    if (a >= 1e6) return s + (a / 1e6).toLocaleString('id-ID', { maximumFractionDigits: 2 }) + ' jt';
     if (a >= 1e3) return s + Math.round(a / 1e3) + ' rb';
     return s + a;
   };

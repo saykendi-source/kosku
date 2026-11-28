@@ -194,6 +194,8 @@ function imporLama() {
       }
       var p = db.penghuni.filter(function (x) { return x.kamar_id === kamar.id && String(x.nama).toLowerCase() === nama.toLowerCase(); })[0];
       if (!p) {
+        var lain = db.penghuni.filter(function (x) { return x.kamar_id === kamar.id && x.aktif !== false && !x.keluar; })[0];
+        if (lain) throw new Error('Kamar ' + kode + ' sudah ditempati ' + lain.nama + '. Samakan nama atau kosongkan kamarnya dulu.');
         var mulai = tanggal_(v[C['Mulai']]) || awalPeriode_(periode, tglPer);
         p = { id: 'P-' + kode.replace(/[^A-Za-z0-9]/g, '') + '-' + nama.replace(/[^A-Za-z0-9]/g, '').slice(0, 12), nama: nama, kamar_id: kamar.id, hp: '', mulai: mulai,
           tgl_periode: tglPer, sewa: sewa, deposit: 0, aktif: true, keluar: '', catatan: 'Diimpor dari data lama' };

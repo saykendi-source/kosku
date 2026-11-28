@@ -122,13 +122,16 @@
     const shown = rooms.filter((k) => f === 'all' || (f === 'isi' ? !!occupant(k.id) : !occupant(k.id)));
     const seg = [['all', 'Semua ' + rooms.length], ['isi', 'Terisi ' + terisi], ['kosong', 'Kosong ' + (rooms.length - terisi)]]
       .map(([id, lb]) => '<button data-act="kamarf:' + id + '" aria-pressed="' + (f === id) + '">' + lb + '</button>').join('');
+    const ganda = rooms.map((k) => ({ k, ps: db().penghuni.filter((p) => p.kamar_id === k.id && isAktif(p)) })).filter((x) => x.ps.length > 1);
+    const warn = ganda.map((x) => '<div class="banner" style="flex-direction:column;align-items:flex-start;gap:4px"><b>Kamar ' + esc(x.k.kode) + ' tercatat punya ' + x.ps.length + ' penghuni aktif.</b><span>Tagihannya ikut terhitung ' + x.ps.length + ' kali. Buka salah satu, ketuk ikon pensil, lalu Hapus yang tidak dipakai:</span>' +
+      x.ps.map((p) => { const l = K.ledger(p, db().pembayaran, today()); return '<a class="link" href="#/penghuni/' + esc(p.id) + '">' + esc(p.nama) + ' · mulai ' + K.fmtShort(p.mulai) + ' · ' + l.rows.reduce((n, r) => n + r.bayar.length, 0) + ' pembayaran</a>'; }).join('') + '</div>').join('');
     const cards = shown.map((k) => {
       const p = occupant(k.id), st = roomStatus(p);
-      if (!p) return '<button class="room glass kosong" data-act="kamar-tap:' + esc(k.id) + '"><span class="h">' + esc(k.kode) + '<i class="dot-empty"></i></span><span style="color:var(--link);font-weight:600">Kosong</span><span>' + K.rpShort(k.harga) + '</span></button>';
-      return '<a class="room glass" style="text-decoration:none" href="#/penghuni/' + esc(p.id) + '"><span class="h">' + esc(k.kode) + '<i class="dot-' + st + '"></i></span><span style="color:var(--ink);font-weight:600">' + esc(p.nama) + '</span><span>' + K.rpShort(p.sewa) + '</span></a>';
+      if (!p) return '<button class="room glass kosong" data-act="kamar-tap:' + esc(k.id) + '"><span class="h">' + esc(k.kode) + '<i class="dot-empty"></i></span><span style="color:var(--link);font-weight:600">Kosong</span><span>' + K.rp(k.harga) + '</span></button>';
+      return '<a class="room glass" style="text-decoration:none" href="#/penghuni/' + esc(p.id) + '"><span class="h">' + esc(k.kode) + '<i class="dot-' + st + '"></i></span><span style="color:var(--ink);font-weight:600">' + esc(p.nama) + '</span><span>' + K.rp(p.sewa) + '</span></a>';
     }).join('');
     return top('Kamar', terisi + ' terisi · ' + (rooms.length - terisi) + ' kosong', '<button class="ibtn" data-act="kamar-add" aria-label="Tambah kamar">' + svg('plus') + '</button>') +
-      banner() + '<div class="seg">' + seg + '</div>' +
+      banner() + warn + '<div class="seg">' + seg + '</div>' +
       '<div class="legend"><span><i class="dot-ok"></i>Lunas</span><span><i class="dot-warn"></i>Bulan ini belum</span><span><i class="dot-late"></i>Menunggak</span><span><i class="dot-empty"></i>Kosong</span></div>' +
       '<div class="rooms">' + (cards || '<div class="glass empty" style="grid-column:1/-1">Belum ada kamar. Ketuk + untuk menambah.</div>') + '</div>' + nav('kamar');
   }
@@ -224,7 +227,7 @@
       '<label class="field">Token rahasia<input name="token" value="' + esc(S.cfg.token) + '" autocomplete="off" spellcheck="false"></label><button class="btn" type="submit">' + (sheet ? 'Simpan & uji ulang' : 'Uji & sambungkan') + '</button></form></section>' +
       '<h2>Cadangan</h2><section class="glass" style="padding:14px;display:flex;flex-direction:column;gap:10px"><button class="btn ghost" data-act="export">Unduh cadangan (JSON)</button>' +
       (sheet ? '' : '<button class="btn danger" data-act="reset-demo">Kembalikan data demo ke awal</button>') + '</section>' +
-      '<p style="font-size:12px;color:var(--head-muted);text-align:center">KosKu v1.1.1 · tanggal merah 2026–2027 sesuai SKB 3 Menteri</p>' + '</div></div>' + nav('pengaturan');
+      '<p style="font-size:12px;color:var(--head-muted);text-align:center">KosKu v1.1.2 · tanggal merah 2026–2027 sesuai SKB 3 Menteri</p>' + '</div></div>' + nav('pengaturan');
   }
 
   // ---------- lembar (form)
@@ -327,8 +330,10 @@
       '<div class="note">Tanggal periode 25 berarti tagihan Januari mencakup 25 Des – 24 Jan, seperti di tabel Excel Anda.</div>' +
       '<div class="grid2"><label class="field">Deposit (Rp)<input name="deposit" inputmode="numeric" value="' + (p ? p.deposit : 0).toLocaleString('id-ID') + '"></label><label class="field">No. HP<input name="hp" type="tel" value="' + esc(p ? p.hp : '') + '" placeholder="opsional"></label></div>' +
       '<label class="field">Catatan<input name="catatan" value="' + esc(p ? p.catatan : '') + '" placeholder="opsional"></label>' +
-      '<div class="actions"><button type="button" class="btn ghost" data-act="close">Batal</button><button class="btn" type="submit">Simpan</button></div></form>',
+      '<div class="actions">' + (p ? '<button type="button" class="btn danger" data-act="penghuni-del:' + esc(p.id) + '">Hapus</button>' : '<button type="button" class="btn ghost" data-act="close">Batal</button>') + '<button class="btn" type="submit">Simpan</button></div></form>',
     async (f) => {
+      const twin = db().penghuni.find((x) => x.kamar_id === f.kamar_id && isAktif(x) && (!p || x.id !== p.id));
+      if (twin) { toast('Kamar ini sudah ditempati ' + twin.nama); return; }
       const row = Object.assign({}, p || { id: K.uid('P'), aktif: true, keluar: '' }, { nama: f.nama.trim(), kamar_id: f.kamar_id, sewa: K.parseRp(f.sewa), mulai: f.mulai, tgl_periode: Number(f.tgl_periode), deposit: K.parseRp(f.deposit), hp: f.hp, catatan: f.catatan });
       const res = await S.save('penghuni', row);
       done(res, row.nama + ' tersimpan');
@@ -422,6 +427,16 @@
       case 'penghuni-add': sheetPenghuni(null, a1); break;
       case 'penghuni-edit': sheetPenghuni(a1); break;
       case 'penghuni-out': sheetKeluar(a1); break;
+      case 'penghuni-del': {
+        const p = penghuniById(a1), bayar = db().pembayaran.filter((b) => b.penghuni_id === a1);
+        confirmSheet('Hapus ' + esc(p.nama) + ' beserta ' + bayar.length + ' catatan pembayarannya? Data yang dihapus tidak bisa dikembalikan.', 'Hapus permanen', async () => {
+          const ops = bayar.map((b) => ({ action: 'delete', table: 'pembayaran', id: b.id })).concat([{ action: 'delete', table: 'penghuni', id: a1 }]);
+          const r = await S.commit(ops);
+          location.hash = '#/kamar';
+          done(r, p.nama + ' dihapus');
+        });
+        break;
+      }
       case 'tagtab': ui.tagTab = a1; if (keepLink) return; render(); break;
       case 'tag-prev': case 'tag-next': {
         const cur = ui.tagLabel || K.labelOf(today(), mainDay());
