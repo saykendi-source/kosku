@@ -218,7 +218,9 @@ h2 { margin: 4px 0 0; font-size: 15px; font-weight: 700; color: var(--head-ink);
 .mrow { padding: 10px 12px; display: flex; gap: 10px; align-items: flex-start; }
 .mrow .m { flex: 1; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
 .mrow .m b { font-size: 14px; } .mrow .m span { font-size: 11px; color: var(--muted); }
-.mrow .pay { font-size: 12px; color: var(--ink); background: none; border: none; padding: 0; text-align: left; text-decoration: underline dotted; text-underline-offset: 3px; }
+.mrow .pay b { font-weight: 700; }
+.mrow .pay em { display: block; font-style: normal; font-size: 11px; color: var(--muted); margin-top: 1px; }
+.mrow .pay { display: block; padding: 3px 0; font-size: 12px; color: var(--ink); background: none; border: none; padding: 0; text-align: left; text-decoration: underline dotted; text-underline-offset: 3px; }
 .mrow .r { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
 
 /* navigasi bawah */

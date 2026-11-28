@@ -145,7 +145,13 @@
     const cur = l.current;
     const curLine = cur ? '<div class="note">Tagihan ' + K.labelName(cur.label) + ' (' + K.fmtDM(cur.start) + ' – ' + K.fmtShort(cur.end) + '): dibayar ' + K.rp(cur.total) + ' dari ' + K.rp(cur.tagihan) + (cur.selisih < 0 ? ', sisa ' + K.rp(-cur.selisih) : ', lunas') + '.</div>' : '';
     const rows = l.rows.slice().reverse().map((r) => {
-      const pays = r.bayar.map((b) => '<button class="pay" data-act="pay-edit:' + esc(b.id) + '">' + K.fmtDM(b.tanggal) + ' · ' + K.rp(b.nominal) + (b.metode ? ' · ' + esc(b.metode) : '') + '</button>').join('');
+      let jalan = 0;
+      const pays = r.bayar.map((b, i) => {
+        jalan += b.nominal;
+        const sisa = r.tagihan - jalan;
+        return '<button class="pay" data-act="pay-edit:' + esc(b.id) + '"><b>Bayar ke-' + (i + 1) + '</b> · ' + K.fmtDM(b.tanggal) + ' · ' + K.rp(b.nominal) + (b.metode ? ' · ' + esc(b.metode) : '') +
+          (r.bayar.length > 1 || sisa > 0 ? '<em>' + (sisa > 0 ? 'sisa ' + K.rp(sisa) : sisa < 0 ? 'lebih ' + K.rp(-sisa) : 'lunas') + '</em>' : '') + '</button>';
+      }).join('');
       const pill = r.selisih === 0 ? '<span class="pill st-ok">Lunas</span>' : r.selisih > 0 ? '<span class="pill st-ok">Lebih ' + K.rp(r.selisih) + '</span>' : '<span class="pill st-late">Kurang ' + K.rp(-r.selisih) + '</span>';
       return '<div class="mrow glass"><div class="m"><b>' + K.labelName(r.label) + '</b><span>' + K.fmtDM(r.start) + ' – ' + K.fmtShort(r.end) + '</span>' + (pays || '<span>Belum ada pembayaran</span>') + '</div><div class="r"><b>' + K.rp(r.total) + '</b>' + pill +
         (r.selisih < 0 && aktif ? '<button class="link" data-act="bayar:' + esc(p.id) + ':' + r.label + '">Catat</button>' : '') + '</div></div>';
@@ -173,7 +179,7 @@
     const target = rows.reduce((s, x) => s + x.r.tagihan, 0), masuk = rows.reduce((s, x) => s + Math.min(x.r.total, x.r.tagihan), 0);
     const pct = target ? Math.round(masuk / target * 100) : 0;
     const range = K.periodRange(label, d);
-    const list = (ui.tagTab === 'lunas' ? lunas : belum).map(({ p, r }) => '<button class="item glass" data-act="bayar:' + esc(p.id) + ':' + label + '"><span class="badge ' + (r.selisih < 0 ? (r.total > 0 ? 'st-warn' : 'st-late') : 'st-ok') + '">' + esc(kodeOf(p)) + '</span><span class="m"><b>' + esc(p.nama) + '</b><span>Dibayar ' + K.rp(r.total) + ' dari ' + K.rp(r.tagihan) + '</span></span><span class="r">' +
+    const list = (ui.tagTab === 'lunas' ? lunas : belum).map(({ p, r }) => '<button class="item glass" data-act="bayar:' + esc(p.id) + ':' + label + '"><span class="badge ' + (r.selisih < 0 ? (r.total > 0 ? 'st-warn' : 'st-late') : 'st-ok') + '">' + esc(kodeOf(p)) + '</span><span class="m"><b>' + esc(p.nama) + '</b><span>Dibayar ' + K.rp(r.total) + ' dari ' + K.rp(r.tagihan) + (r.bayar.length > 1 ? ' · ' + r.bayar.length + '× bayar' : '') + '</span></span><span class="r">' +
       (r.selisih < 0 ? '<b>' + K.rp(-r.selisih) + '</b><span class="pill st-late">sisa</span>' : '<span class="pill st-ok">Lunas</span>') + '</span></button>').join('');
     const maxLabel = K.addMonths(K.labelOf(t, d), 1);
     return top('Tagihan', 'Periode ' + K.fmtDM(range.start) + ' – ' + K.fmtShort(range.end)) + banner() +
@@ -218,7 +224,7 @@
       '<label class="field">Token rahasia<input name="token" value="' + esc(S.cfg.token) + '" autocomplete="off" spellcheck="false"></label><button class="btn" type="submit">' + (sheet ? 'Simpan & uji ulang' : 'Uji & sambungkan') + '</button></form></section>' +
       '<h2>Cadangan</h2><section class="glass" style="padding:14px;display:flex;flex-direction:column;gap:10px"><button class="btn ghost" data-act="export">Unduh cadangan (JSON)</button>' +
       (sheet ? '' : '<button class="btn danger" data-act="reset-demo">Kembalikan data demo ke awal</button>') + '</section>' +
-      '<p style="font-size:12px;color:var(--head-muted);text-align:center">KosKu v1.1 · tanggal merah 2026–2027 sesuai SKB 3 Menteri</p>' + '</div></div>' + nav('pengaturan');
+      '<p style="font-size:12px;color:var(--head-muted);text-align:center">KosKu v1.1.1 · tanggal merah 2026–2027 sesuai SKB 3 Menteri</p>' + '</div></div>' + nav('pengaturan');
   }
 
   // ---------- lembar (form)

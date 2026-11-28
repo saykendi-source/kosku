@@ -1,5 +1,5 @@
 /* KosKu — service worker: tampilan aplikasi tetap bisa dibuka tanpa sinyal. Data dari Google Sheet tidak di-cache di sini. */
-const VERSI = 'kosku-v1.1.0';
+const VERSI = 'kosku-v1.1.1';
 const SHELL = ['./', 'index.html', 'css/app.css', 'js/core.js', 'js/demo.js', 'js/store.js', 'js/app.js', 'manifest.webmanifest', 'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', (e) => {
