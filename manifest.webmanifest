@@ -1,0 +1,17 @@
+{
+  "name": "KosKu — Catatan Kos",
+  "short_name": "KosKu",
+  "description": "Catatan kamar, penghuni, tagihan sewa, dan pengeluaran kos.",
+  "lang": "id",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F7C15A",
+  "theme_color": "#F7C15A",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

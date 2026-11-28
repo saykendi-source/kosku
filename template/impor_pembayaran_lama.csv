@@ -1,0 +1,13 @@
+Kode Kamar,Nama Penghuni,Sewa,Tgl Periode,Mulai,Tahun,Bulan,Tanggal Bayar 1,Nominal 1,Tanggal Bayar 2,Nominal 2,Metode
+A-02,(isi nama),1250000,25,2025-12-25,2026,Januari,2026-01-02,625000,2026-01-07,625000,Transfer
+A-02,(isi nama),1250000,25,2025-12-25,2026,Februari,2026-02-02,1000000,,,Transfer
+A-02,(isi nama),1250000,25,2025-12-25,2026,Maret,2026-03-07,1250000,,,Transfer
+A-02,(isi nama),1250000,25,2025-12-25,2026,April,2026-04-02,625000,2026-04-13,250000,Transfer
+A-02,(isi nama),1250000,25,2025-12-25,2026,Mei,2026-05-01,625000,,,Transfer
+A-02,(isi nama),1250000,25,2025-12-25,2026,Juni,2026-06-03,625000,,,Transfer
+A-02,(isi nama),1250000,25,2025-12-25,2026,Juli,2026-07-10,625000,,,Transfer
+A-02,(isi nama),1250000,25,2025-12-25,2026,Agustus,2026-08-05,625000,,,Transfer
+A-02,(isi nama),1250000,25,2025-12-25,2026,September,2026-09-01,1250000,,,Transfer
+A-02,(isi nama),1250000,25,2025-12-25,2026,Oktober,2026-10-03,625000,2026-10-29,625000,Transfer
+A-02,(isi nama),1250000,25,2025-12-25,2026,November,2026-11-22,1000000,,,Transfer
+A-02,(isi nama),1250000,25,2025-12-25,2026,Desember,,,,,Transfer
