@@ -71,6 +71,15 @@
     const prev = ym(y, m - 1);
     return { start: prev + '-' + pad(d), end: ym(y, m) + '-' + pad(d - 1) };
   };
+  // Jatuh tempo: tanggal TENGGAT pertama yang jatuh di dalam periode (periode 25 Nov–24 Des, tenggat 5 → 5 Des).
+  let TENGGAT = 5;
+  const setTenggat = (n) => { TENGGAT = Math.min(28, Math.max(1, parseInt(n, 10) || 5)); };
+  const getTenggat = () => TENGGAT;
+  const dueDate = (label, d) => {
+    const start = periodRange(label, d).start;
+    const cand = start.slice(0, 8) + pad(TENGGAT);
+    return cand >= start ? cand : addMonths(start.slice(0, 7), 1) + '-' + pad(TENGGAT);
+  };
   const labelOf = (dateKey, d) => {
     const [y, m, day] = dateKey.split('-').map(Number);
     if (d <= 1) return ym(y, m);
@@ -90,7 +99,8 @@
       const bayar = mine.filter((x) => x.periode === lb).sort((a, b) => (a.tanggal || '').localeCompare(b.tanggal || ''));
       const total = bayar.reduce((s, x) => s + (Number(x.nominal) || 0), 0);
       const r = periodRange(lb, d);
-      rows.push({ label: lb, start: r.start, end: r.end, tagihan: sewa, bayar, total, selisih: total - sewa });
+      const due = dueDate(lb, d);
+      rows.push({ label: lb, start: r.start, end: r.end, due, telat: today > due && total < sewa, tagihan: sewa, bayar, total, selisih: total - sewa });
     }
     // pembayaran yang periodenya di luar rentang (mis. bayar di muka) tetap dihitung di total
     const extra = mine.filter((x) => !rows.some((r) => r.label === x.periode));
@@ -98,8 +108,8 @@
     const dibayar = rows.reduce((s, r) => s + r.total, 0) + extra.reduce((s, x) => s + (Number(x.nominal) || 0), 0);
     const kurang = rows.reduce((s, r) => s + Math.min(0, r.selisih), 0);
     const bulanKurang = rows.filter((r) => r.selisih < 0).length;
-    // tunggakan = kekurangan di bulan-bulan yang sudah lewat (bulan berjalan tidak dihitung terlambat)
-    const lalu = rows.slice(0, -1);
+    // tunggakan = kekurangan di bulan yang sudah lewat jatuh tempo (bulan berjalan baru dihitung setelah tanggal tenggat)
+    const lalu = rows.filter((r, i) => i < rows.length - 1 || r.telat);
     const tunggakan = lalu.reduce((s, r) => s + Math.min(0, r.selisih), 0);
     const bulanTunggak = lalu.filter((r) => r.selisih < 0).length;
     const lastPay = mine.slice().sort((a, b) => (b.tanggal || '').localeCompare(a.tanggal || ''))[0] || null;
@@ -148,7 +158,7 @@
     pad, toD, toK, addDays, addMonths, ym, todayKey, mondayOf,
     fmtLong, fmtShort, fmtDM, labelName, labelShort,
     rp, rpShort, parseRp, libur,
-    periodDay, periodRange, labelOf, ledger, oldestUnpaid, summary, uid
+    periodDay, periodRange, labelOf, dueDate, setTenggat, getTenggat, ledger, oldestUnpaid, summary, uid
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   root.KosCore = api;

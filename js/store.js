@@ -10,7 +10,7 @@
   const read = (k, fb) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : fb; } catch (e) { return fb; } };
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
 
-  const defaults = { mode: 'demo', url: '', token: '', theme: 'kuning', pemilik: 'Bu Ratna', kos: 'Kos Melati' };
+  const defaults = { mode: 'demo', url: '', token: '', theme: 'kuning', pemilik: 'Bu Ratna', kos: 'Kos Melati', tenggat: 5 };
 
   const Store = {
     cfg: Object.assign({}, defaults, read(K_CFG, {})),

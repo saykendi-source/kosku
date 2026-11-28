@@ -1,4 +1,4 @@
-# KosKu — Aplikasi Pemilik Kos (v1.1)
+# KosKu — Aplikasi Pemilik Kos (v1.2)
 
 Aplikasi HP (PWA) untuk mencatat kamar, penghuni, tagihan sewa, pembayaran (bisa dicicil), dan pengeluaran kos.
 Hanya dipakai pemilik. Data tersimpan di Google Sheet milik Anda lewat Google Apps Script, tanpa server sendiri.
@@ -23,7 +23,7 @@ Hanya dipakai pemilik. Data tersimpan di Google Sheet milik Anda lewat Google Ap
 - **Tetap jalan tanpa sinyal**: data terakhir tetap tampil; catatan yang dibuat saat offline disimpan di HP dan dikirim otomatis saat online.
 
 Cara hitung tagihan sama dengan tabel Excel lama: dengan tanggal periode 25, tagihan **Januari** = 25 Des – 24 Jan.
-"Tunggakan" hanya menghitung bulan yang sudah lewat; bulan berjalan ditampilkan sebagai "belum bayar".
+"Tunggakan" menghitung bulan yang sudah lewat jatuh tempo. Jatuh tempo default tanggal 5 setiap periode (periode 25 Nov–24 Des → jatuh tempo 5 Des), bisa diubah di Pengaturan → Aturan tagihan.
 
 ## Pemasangan
 
