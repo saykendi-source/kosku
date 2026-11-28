@@ -52,9 +52,9 @@
   }
   function nav(active) {
     const a = (href, key, label, ic) => '<a href="' + href + '"' + (active === key ? ' aria-current="page"' : '') + '>' + svg(ic) + label + '</a>';
-    return '<nav class="nav" aria-label="Menu utama">' + a('#/', 'home', 'Beranda', 'home') + a('#/kamar', 'kamar', 'Kamar', 'kamar') +
+    return '<nav class="nav" aria-label="Menu utama"><span class="brand wide-only"><img src="icons/icon.svg" alt="" width="34" height="34"><b>KosKu</b></span>' + a('#/', 'home', 'Beranda', 'home') + a('#/kamar', 'kamar', 'Kamar', 'kamar') +
       '<a href="#/" class="center" data-act="bayar" role="button"><span>' + svg('uang') + '</span>Catat Bayar</a>' +
-      a('#/tagihan', 'tagihan', 'Tagihan', 'tagihan') + a('#/pengeluaran', 'pengeluaran', 'Pengeluaran', 'keluar') + '</nav>';
+      a('#/tagihan', 'tagihan', 'Tagihan', 'tagihan') + a('#/pengeluaran', 'pengeluaran', 'Pengeluaran', 'keluar') + a('#/pengaturan', 'pengaturan', 'Pengaturan', 'palet').replace('<a ', '<a class="wide-only" ') + '</nav>';
   }
   function banner() {
     if (S.cfg.mode !== 'sheet') return S.cfg.demoNote === false ? '' : '<div class="banner">Mode demo: data contoh tersimpan di HP ini. <a class="link" href="#/pengaturan">Sambungkan Google Sheet</a></div>';
@@ -88,7 +88,7 @@
     const tunggak = s.tunggak.slice(0, 5).map(({ p, l }) => '<div class="item glass"><span class="badge st-late">' + esc(kodeOf(p)) + '</span><a class="m" href="#/penghuni/' + esc(p.id) + '" style="text-decoration:none;color:inherit"><b>' + esc(p.nama) + '</b><span>Menunggak ' + l.bulanTunggak + ' bulan · kurang ' + K.rp(-l.tunggakan) + '</span></a><button class="btn s" data-act="bayar:' + esc(p.id) + '">Catat</button></div>').join('');
     return top('Halo, ' + esc(S.cfg.pemilik || 'Pemilik'), esc(K.fmtLong(ui.sel) + (selLb ? ' · ' + selLb.nama : '')), '<a class="ibtn" href="#/pengaturan" aria-label="Pengaturan dan tema">' + svg('palet') + '</a>') +
       banner() +
-      '<div class="monthbar"><button class="lbl" data-act="week-today"><b>' + month + '</b><span>' + (ui.sel === t ? 'Hari ini' : 'Ketuk untuk kembali ke hari ini') + '</span></button><div class="row">' +
+      '<div class="cols"><div class="col">' + '<div class="monthbar"><button class="lbl" data-act="week-today"><b>' + month + '</b><span>' + (ui.sel === t ? 'Hari ini' : 'Ketuk untuk kembali ke hari ini') + '</span></button><div class="row">' +
       '<button class="ibtn s" data-act="week-prev" aria-label="Minggu sebelumnya"' + (ui.ws <= '2025-12-29' ? ' disabled' : '') + '>' + svg('kiri') + '</button>' +
       '<button class="ibtn s" data-act="week-next" aria-label="Minggu berikutnya"' + (ui.ws >= '2027-12-27' ? ' disabled' : '') + '>' + svg('kanan') + '</button></div></div>' +
       '<div class="week" role="group" aria-label="Pilih tanggal">' + days.join('') + '</div>' +
@@ -96,7 +96,7 @@
       '<section class="hero"><div class="k"><span>' + esc(S.cfg.kos || 'Kos') + ' · Pemasukan ' + bulanIni + '</span><span>' + pct + '% tagihan ' + K.BLN[Number(cur.slice(5)) - 1] + '</span></div>' +
       '<div class="v">' + K.rp(s.masuk) + '</div><div class="bar"><i style="width:' + Math.min(100, pct) + '%"></i></div>' +
       '<div class="k"><span>Laba bersih ' + bulanIni + '</span><b>' + K.rp(s.laba) + '</b></div></section>' +
-      '<div class="tiles">' +
+      '</div><div class="col">' + '<div class="tiles">' +
       '<a class="tile" href="#/tagihan"><span class="ic">' + svg('tagihan') + '</span><span class="l">Tagihan ' + K.BULAN[Number(cur.slice(5)) - 1] + ' terkumpul</span><span class="v"><small>Rp </small>' + K.rpShort(s.terkumpul) + '</span></a>' +
       '<a class="tile" href="#/kamar"><span class="ic">' + svg('home') + '</span><span class="l">Kamar terisi</span><span class="v">' + s.kamarTerisi + '<small> /' + s.kamarTotal + '</small></span></a>' +
       '<a class="tile" href="#/pengeluaran"><span class="ic">' + svg('keluar') + '</span><span class="l">Pengeluaran ' + bulanIni + '</span><span class="v"><small>Rp </small>' + K.rpShort(s.keluar) + '</span></a>' +
@@ -105,7 +105,7 @@
       '<a class="chip" href="#/tagihan" data-act="tagtab:belum"><b class="st-warn">' + s.belum + '</b><span>Belum</span></a>' +
       '<a class="chip" href="#/kamar" data-act="kamarf:kosong"><b class="st-empty">' + s.kosong + '</b><span>Kosong</span></a></div>' +
       '<div class="sec"><h2>Perlu tindakan</h2>' + (s.tunggak.length > 5 ? '<a href="#/tagihan">Lihat semua</a>' : '') + '</div>' +
-      '<div class="list">' + (tunggak || '<div class="glass empty">Tidak ada tunggakan dari bulan-bulan sebelumnya.</div>') + '</div>' + nav('home');
+      '<div class="list">' + (tunggak || '<div class="glass empty">Tidak ada tunggakan dari bulan-bulan sebelumnya.</div>') + '</div>' + '</div></div>' + nav('home');
   }
 
   // ---------- Kamar
@@ -151,11 +151,11 @@
         (r.selisih < 0 && aktif ? '<button class="link" data-act="bayar:' + esc(p.id) + ':' + r.label + '">Catat</button>' : '') + '</div></div>';
     }).join('');
     return top(esc(p.nama), 'Kamar ' + esc(k ? k.kode : '—') + ' · sejak ' + K.fmtShort(p.mulai) + (aktif ? '' : ' · keluar ' + K.fmtShort(p.keluar)), '<button class="ibtn" data-act="penghuni-edit:' + esc(p.id) + '" aria-label="Ubah data penghuni">' + svg('pensil') + '</button>', back('#/kamar')) +
-      (aktif ? '<div class="actions"><button class="btn" data-act="bayar:' + esc(p.id) + '">' + svg('uang').replace('<svg', '<svg width="18" height="18" style="fill:none;stroke:currentColor;stroke-width:2"') + 'Catat bayar</button><button class="btn ghost" data-act="penghuni-out:' + esc(p.id) + '">Keluar kos</button></div>' : '') +
+      '<div class="cols"><div class="col">' + (aktif ? '<div class="actions"><button class="btn" data-act="bayar:' + esc(p.id) + '">' + svg('uang').replace('<svg', '<svg width="18" height="18" style="fill:none;stroke:currentColor;stroke-width:2"') + 'Catat bayar</button><button class="btn ghost" data-act="penghuni-out:' + esc(p.id) + '">Keluar kos</button></div>' : '') +
       debt + curLine +
       '<section class="kv glass"><div><span>Sewa per bulan</span><b>' + K.rp(p.sewa) + '</b></div><div><span>Periode sewa</span><b>Tgl ' + d + (d > 1 ? ' – tgl ' + (d - 1) : ' – akhir bulan') + '</b></div>' +
       '<div><span>Deposit</span><b>' + K.rp(p.deposit) + '</b></div>' + (p.hp ? '<div><span>No. HP</span><b>' + esc(p.hp) + '</b></div>' : '') + (p.catatan ? '<div><span>Catatan</span><b>' + esc(p.catatan) + '</b></div>' : '') + '</section>' +
-      '<div class="sec"><h2>Riwayat bayar</h2><span style="font-size:12px;color:var(--head-muted)">Total dibayar ' + K.rp(l.dibayar) + '</span></div><div class="list">' + rows + '</div>' + nav('kamar');
+      '</div><div class="col">' + '<div class="sec"><h2>Riwayat bayar</h2><span style="font-size:12px;color:var(--head-muted)">Total dibayar ' + K.rp(l.dibayar) + '</span></div><div class="list">' + rows + '</div>' + '</div></div>' + nav('kamar');
   }
 
   // ---------- Tagihan
@@ -179,9 +179,9 @@
     return top('Tagihan', 'Periode ' + K.fmtDM(range.start) + ' – ' + K.fmtShort(range.end)) + banner() +
       '<div class="monthbar"><div class="lbl" style="color:var(--head-ink)"><b>' + K.labelName(label) + '</b><span>' + rows.length + ' penghuni</span></div><div class="row">' +
       '<button class="ibtn s" data-act="tag-prev" aria-label="Bulan sebelumnya">' + svg('kiri') + '</button><button class="ibtn s" data-act="tag-next" aria-label="Bulan berikutnya"' + (label >= maxLabel ? ' disabled' : '') + '>' + svg('kanan') + '</button></div></div>' +
-      '<section class="hero"><div class="k"><span>Terkumpul</span><span>' + pct + '%</span></div><div class="v">' + K.rp(masuk) + '</div><div class="bar"><i style="width:' + Math.min(100, pct) + '%"></i></div><div class="k"><span>Target ' + K.rp(target) + '</span><b>Sisa ' + K.rp(target - masuk) + '</b></div></section>' +
+      '<div class="cols"><div class="col">' + '<section class="hero"><div class="k"><span>Terkumpul</span><span>' + pct + '%</span></div><div class="v">' + K.rp(masuk) + '</div><div class="bar"><i style="width:' + Math.min(100, pct) + '%"></i></div><div class="k"><span>Target ' + K.rp(target) + '</span><b>Sisa ' + K.rp(target - masuk) + '</b></div></section>' +
       '<div class="seg"><button data-act="tagtab:belum" aria-pressed="' + (ui.tagTab !== 'lunas') + '">Belum lunas ' + belum.length + '</button><button data-act="tagtab:lunas" aria-pressed="' + (ui.tagTab === 'lunas') + '">Lunas ' + lunas.length + '</button></div>' +
-      '<div class="list">' + (list || '<div class="glass empty">' + (ui.tagTab === 'lunas' ? 'Belum ada yang lunas di bulan ini.' : 'Semua sudah lunas di bulan ini.') + '</div>') + '</div>' + nav('tagihan');
+      '</div><div class="col">' + '<div class="list">' + (list || '<div class="glass empty">' + (ui.tagTab === 'lunas' ? 'Belum ada yang lunas di bulan ini.' : 'Semua sudah lunas di bulan ini.') + '</div>') + '</div>' + '</div></div>' + nav('tagihan');
   }
 
   // ---------- Pengeluaran
@@ -197,9 +197,9 @@
     return top('Pengeluaran', 'Biaya operasional kos', '<button class="ibtn" data-act="exp-add" aria-label="Catat pengeluaran">' + svg('plus') + '</button>') + banner() +
       '<div class="monthbar"><div class="lbl" style="color:var(--head-ink)"><b>' + K.BULAN[m - 1] + ' ' + y + '</b><span>' + all.length + ' catatan</span></div><div class="row">' +
       '<button class="ibtn s" data-act="exp-prev" aria-label="Bulan sebelumnya">' + svg('kiri') + '</button><button class="ibtn s" data-act="exp-next" aria-label="Bulan berikutnya"' + (ym >= today().slice(0, 7) ? ' disabled' : '') + '>' + svg('kanan') + '</button></div></div>' +
-      '<section class="hero"><div class="k"><span>Total pengeluaran</span><span>Pemasukan ' + K.rp(masuk) + '</span></div><div class="v">' + K.rp(total) + '</div><div class="k"><span>Laba bersih</span><b>' + K.rp(masuk - total) + '</b></div></section>' +
+      '<div class="cols"><div class="col">' + '<section class="hero"><div class="k"><span>Total pengeluaran</span><span>Pemasukan ' + K.rp(masuk) + '</span></div><div class="v">' + K.rp(total) + '</div><div class="k"><span>Laba bersih</span><b>' + K.rp(masuk - total) + '</b></div></section>' +
       (cats.length ? '<div class="seg">' + seg + '</div>' : '') +
-      '<div class="list">' + (list || '<div class="glass empty">Belum ada pengeluaran di bulan ini. Ketuk + untuk mencatat.</div>') + '</div>' + nav('pengeluaran');
+      '</div><div class="col">' + '<div class="list">' + (list || '<div class="glass empty">Belum ada pengeluaran di bulan ini. Ketuk + untuk mencatat.</div>') + '</div>' + '</div></div>' + nav('pengeluaran');
   }
 
   // ---------- Pengaturan
@@ -208,8 +208,8 @@
     const sheet = S.cfg.mode === 'sheet';
     const q = S.queue().length;
     return top('Pengaturan', 'Tema, profil, dan data', '', back('#/')) +
-      '<h2>Tema tampilan</h2><div class="list" role="radiogroup" aria-label="Tema tampilan">' + th + '</div>' +
-      '<h2>Profil</h2><form class="glass" data-form="profil" style="padding:14px;display:flex;flex-direction:column;gap:10px"><div class="grid2"><label class="field">Nama pemilik<input name="pemilik" value="' + esc(S.cfg.pemilik) + '" autocomplete="name"></label><label class="field">Nama kos<input name="kos" value="' + esc(S.cfg.kos) + '"></label></div><button class="btn" type="submit">Simpan profil</button></form>' +
+      '<div class="cols"><div class="col">' + '<h2>Tema tampilan</h2><div class="list" role="radiogroup" aria-label="Tema tampilan">' + th + '</div>' +
+      '</div><div class="col">' + '<h2>Profil</h2><form class="glass" data-form="profil" style="padding:14px;display:flex;flex-direction:column;gap:10px"><div class="grid2"><label class="field">Nama pemilik<input name="pemilik" value="' + esc(S.cfg.pemilik) + '" autocomplete="name"></label><label class="field">Nama kos<input name="kos" value="' + esc(S.cfg.kos) + '"></label></div><button class="btn" type="submit">Simpan profil</button></form>' +
       '<h2>Data</h2><section class="glass" style="padding:14px;display:flex;flex-direction:column;gap:10px">' +
       (sheet
         ? '<div class="note">Tersambung ke Google Sheet. ' + (S.offline ? 'Saat ini offline.' : 'Sinkron terakhir: ' + (S.lastSync ? new Date(S.lastSync).toLocaleString('id-ID') : '-') + '.') + (q ? ' ' + q + ' perubahan menunggu dikirim.' : '') + '</div><div class="actions"><button class="btn" data-act="sync">' + svg('sync').replace('<svg', '<svg width="18" height="18" style="fill:none;stroke:currentColor;stroke-width:2"') + 'Sinkron sekarang</button><button class="btn ghost" data-act="disconnect">Putuskan</button></div>'
@@ -218,7 +218,7 @@
       '<label class="field">Token rahasia<input name="token" value="' + esc(S.cfg.token) + '" autocomplete="off" spellcheck="false"></label><button class="btn" type="submit">' + (sheet ? 'Simpan & uji ulang' : 'Uji & sambungkan') + '</button></form></section>' +
       '<h2>Cadangan</h2><section class="glass" style="padding:14px;display:flex;flex-direction:column;gap:10px"><button class="btn ghost" data-act="export">Unduh cadangan (JSON)</button>' +
       (sheet ? '' : '<button class="btn danger" data-act="reset-demo">Kembalikan data demo ke awal</button>') + '</section>' +
-      '<p style="font-size:12px;color:var(--head-muted);text-align:center">KosKu v1.0 · tanggal merah 2026–2027 sesuai SKB 3 Menteri</p>';
+      '<p style="font-size:12px;color:var(--head-muted);text-align:center">KosKu v1.1 · tanggal merah 2026–2027 sesuai SKB 3 Menteri</p>' + '</div></div>' + nav('pengaturan');
   }
 
   // ---------- lembar (form)

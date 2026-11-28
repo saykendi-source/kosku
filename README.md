@@ -1,4 +1,4 @@
-# KosKu — Aplikasi Pemilik Kos (v1.0)
+# KosKu — Aplikasi Pemilik Kos (v1.1)
 
 Aplikasi HP (PWA) untuk mencatat kamar, penghuni, tagihan sewa, pembayaran (bisa dicicil), dan pengeluaran kos.
 Hanya dipakai pemilik. Data tersimpan di Google Sheet milik Anda lewat Google Apps Script, tanpa server sendiri.
